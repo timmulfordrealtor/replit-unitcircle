@@ -259,7 +259,7 @@ export function CircleCanvas({ shellsData, method, showHeatmap, selectedShell, o
           const color = isHighlighted ? COLORS.selected : COLORS.m1;
           const fill  = isHighlighted ? 'rgba(255,215,0,0.08)' : undefined;
 
-          // Outer ring-shell boundary (prominent solid circle)
+          // Outer ring-shell boundary — plain solid circle, no gap marking
           ctx.beginPath();
           ctx.arc(off.x, off.y, shellPx, 0, Math.PI * 2);
           ctx.strokeStyle = isHighlighted ? 'rgba(255,215,0,0.45)' : COLORS.m1Ring;
@@ -284,25 +284,70 @@ export function CircleCanvas({ shellsData, method, showHeatmap, selectedShell, o
             ctx.stroke();
           }
 
-          // Gap arc — always centred exactly at the top (3π/2)
-          if (method === 'M1' && s.m1_angular_gap_deg > 0.05) {
+          // Circle ring split circle — dotted orbit ring through circle centres,
+          // with a solid red arc in the gap region (centred exactly at the top, 3π/2).
+          // Applies to both M1 and COMPARE (M1 half); clip is already set above.
+          {
             const { gapStart, gapEnd } = m1GapArc(s);
-            ctx.beginPath();
-            ctx.arc(off.x, off.y, shellPx, gapStart, gapEnd, false);
-            ctx.strokeStyle = COLORS.gapArc;
-            ctx.lineWidth = Math.max(2, 3 * Math.min(sc / 5, 1));
-            ctx.stroke();
+            const hasGap = s.m1_angular_gap_deg > 0.05;
+            const orbitColor = isHighlighted ? COLORS.selected : COLORS.m1;
+            const orbitAlpha = isHighlighted ? 0.7 : 0.45;
 
-            if (isHighlighted && sc > 3) {
-              // label at mid of gap arc (which is exactly at the top)
-              const midAngle = 3 * Math.PI / 2; // always top
-              const lx = off.x + (shellPx + 16) * Math.cos(midAngle);
-              const ly = off.y + (shellPx + 16) * Math.sin(midAngle);
-              ctx.fillStyle = COLORS.gapArc;
-              ctx.font = '11px var(--app-font-mono)';
-              ctx.textAlign = 'center';
-              ctx.textBaseline = 'middle';
-              ctx.fillText(`${s.m1_angular_gap_deg.toFixed(1)}°`, lx, ly);
+            if (hasGap) {
+              // Dotted arc — non-gap portion (from gapEnd clockwise to gapStart)
+              ctx.save();
+              if (method === 'COMPARE') {
+                ctx.beginPath(); ctx.rect(0, 0, off.x, H); ctx.clip();
+              }
+              ctx.globalAlpha = alpha * orbitAlpha;
+              ctx.beginPath();
+              ctx.arc(off.x, off.y, ringPx, gapEnd, gapStart, false);
+              ctx.strokeStyle = orbitColor;
+              ctx.lineWidth = 1;
+              ctx.setLineDash([4, 4]);
+              ctx.stroke();
+              ctx.setLineDash([]);
+              ctx.restore();
+
+              // Solid red arc — gap portion (from gapStart clockwise to gapEnd)
+              ctx.save();
+              if (method === 'COMPARE') {
+                ctx.beginPath(); ctx.rect(0, 0, off.x, H); ctx.clip();
+              }
+              ctx.globalAlpha = alpha;
+              ctx.beginPath();
+              ctx.arc(off.x, off.y, ringPx, gapStart, gapEnd, false);
+              ctx.strokeStyle = COLORS.gapArc;
+              ctx.lineWidth = Math.max(1.5, 2.5 * Math.min(sc / 5, 1));
+              ctx.stroke();
+              ctx.restore();
+
+              // Gap angle label when shell is highlighted (M1 only; compare view too busy)
+              if (method === 'M1' && isHighlighted && sc > 3) {
+                const midAngle = 3 * Math.PI / 2;
+                const lx = off.x + (ringPx + 16) * Math.cos(midAngle);
+                const ly = off.y + (ringPx + 16) * Math.sin(midAngle);
+                ctx.fillStyle = COLORS.gapArc;
+                ctx.font = '11px var(--app-font-mono)';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(`${s.m1_angular_gap_deg.toFixed(1)}°`, lx, ly);
+              }
+            } else {
+              // No gap — full dotted orbit ring
+              ctx.save();
+              if (method === 'COMPARE') {
+                ctx.beginPath(); ctx.rect(0, 0, off.x, H); ctx.clip();
+              }
+              ctx.globalAlpha = alpha * orbitAlpha;
+              ctx.beginPath();
+              ctx.arc(off.x, off.y, ringPx, 0, Math.PI * 2);
+              ctx.strokeStyle = orbitColor;
+              ctx.lineWidth = 1;
+              ctx.setLineDash([4, 4]);
+              ctx.stroke();
+              ctx.setLineDash([]);
+              ctx.restore();
             }
           }
 
