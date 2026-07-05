@@ -1,0 +1,25 @@
+Please build a Python program using the `pygame` (or `matplotlib`) library that allows me to visualize and analyze two different methods of concentric circle packing. 
+
+The program should start with a central "Unit 1" circle (Radius = 1). Surrounding this center circle is Shell 1, which consists of exactly 6 Unit 1 circles touching the center circle and each other perfectly. The program needs to generate subsequent concentric rings of circles moving outward, with a toggle interface to switch between two distinct geometric methods:
+
+### METHOD 1: Fixed Shells with Vertical Column Gaps
+1. For each subsequent shell, calculate the baseline radius where a new layer of Unit 1 circles would sit.
+2. Determine how many Unit 1 circles can fit on that ring while tightly touching. Calculate the subtended angle: sin(theta/2) = 1 / Ring_Radius.
+3. Calculate the max circles: 360 / theta. Crucially, ROUND DOWN to the nearest whole integer (Floor function) so the circles fit tightly without overlapping.
+4. Because of the rounding down, an angular gap will remain. 
+5. Start rendering the first circle of every shell at exactly the same starting angle (e.g., 0 degrees / pointing right). This will cause all the fractional gaps from every shell to line up perfectly in a single vertical/radial column.
+
+### METHOD 2: Expanded Shells with Concentric Ring Gaps
+1. Instead of leaving a gap in the ring like Method 1, force the program to add exactly +1 more circle to the count found in Method 1 (Target Circles = N + 1).
+2. To make this extra circle fit perfectly with no gaps in the ring, dynamically expand the radius of that shell. Calculate the new expanded radius using: Radius = 1 / sin(360 / (2 * (N + 1))).
+3. Because the radius is expanded to close the circular gap, it creates a perfect, unbroken ring of touching circles, but leaves a concentric "void" or gap between this shell and the inner boundary. 
+
+### UI & Analysis Features Required:
+- A visual canvas showing the rendered circles in real-time.
+- A toggle switch or keyboard key to swap between Method 1 and Method 2.
+- An adjustable slider or input to control how many shells to render outward (e.g., 1 to 20 shells).
+- A data overlay panel on the screen that lists:
+  - The current Shell Number.
+  - The number of circles in that shell.
+  - The exact numerical size of the gap (the angular/linear gap for Method 1, or the radial "moat" thickness for Method 2).
+- Clean, modular code so I can later map these gap fluctuations to a custom mathematical sequence.
