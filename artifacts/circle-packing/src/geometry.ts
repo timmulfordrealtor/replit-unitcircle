@@ -1,6 +1,10 @@
+/** Starting angle for M1 shell 0 — places the gap column straight up on screen.
+ *  Canvas y-axis is flipped (y increases downward), so −π/2 points upward. */
+export const GAP_START_ANGLE = -Math.PI / 2;
+
 export interface ShellData {
   n: number;
-  
+
   // Method 1
   m1_R: number;
   m1_N: number;
@@ -8,69 +12,57 @@ export interface ShellData {
   m1_angular_gap_rad: number;
   m1_angular_gap_deg: number;
   m1_linear_gap: number;
-  m1_centers: { x: number; y: number }[];
-  
+  // centers are NOT stored — compute on demand via getM1Centers / getM2Centers
+
   // Method 2
   m2_N: number;
   m2_R_exp: number;
   m2_moat_inner: number;
   m2_moat: number;
-  m2_centers: { x: number; y: number }[];
+}
+
+/** Compute Method-1 circle centers on demand (gap column aligned to GAP_START_ANGLE). */
+export function getM1Centers(shell: ShellData): { x: number; y: number }[] {
+  const out: { x: number; y: number }[] = [];
+  for (let i = 0; i < shell.m1_N; i++) {
+    const a = GAP_START_ANGLE + i * shell.m1_theta;
+    out.push({ x: shell.m1_R * Math.cos(a), y: shell.m1_R * Math.sin(a) });
+  }
+  return out;
+}
+
+/** Compute Method-2 circle centers on demand. */
+export function getM2Centers(shell: ShellData): { x: number; y: number }[] {
+  const step = (2 * Math.PI) / shell.m2_N;
+  const out: { x: number; y: number }[] = [];
+  for (let i = 0; i < shell.m2_N; i++) {
+    const a = i * step;
+    out.push({ x: shell.m2_R_exp * Math.cos(a), y: shell.m2_R_exp * Math.sin(a) });
+  }
+  return out;
 }
 
 export function computeShellData(numShells: number): ShellData[] {
   const shells: ShellData[] = [];
-  let prev_R_exp = 0; // For shell 1, we use a special rule
+  let prev_R_exp = 0;
 
   for (let n = 1; n <= numShells; n++) {
-    // Shared & Method 1
     const m1_R = 2 * n;
     const m1_theta = 2 * Math.asin(1 / m1_R);
-    const m1_N = Math.floor((2 * Math.PI / m1_theta) + 1e-9);
-    
+    const m1_N = Math.floor(2 * Math.PI / m1_theta + 1e-9);
     const m1_angular_gap_rad = 2 * Math.PI - m1_N * m1_theta;
-    const m1_angular_gap_deg = 360 - m1_N * (m1_theta * 180 / Math.PI);
+    const m1_angular_gap_deg = m1_angular_gap_rad * (180 / Math.PI);
     const m1_linear_gap = m1_angular_gap_rad * m1_R;
-    
-    const m1_centers = [];
-    for (let i = 0; i < m1_N; i++) {
-      const angle = i * m1_theta;
-      m1_centers.push({
-        x: m1_R * Math.cos(angle),
-        y: m1_R * Math.sin(angle)
-      });
-    }
 
-    // Method 2
     const m2_N = m1_N + 1;
     const m2_R_exp = 1 / Math.sin(Math.PI / m2_N);
-    
-    const m2_moat_inner = (n === 1) ? 1 : (prev_R_exp + 1);
-    const m2_moat = (m2_R_exp - 1) - m2_moat_inner;
-    
-    const m2_centers = [];
-    for (let i = 0; i < m2_N; i++) {
-      const angle = i * (2 * Math.PI / m2_N);
-      m2_centers.push({
-        x: m2_R_exp * Math.cos(angle),
-        y: m2_R_exp * Math.sin(angle)
-      });
-    }
+    const m2_moat_inner = n === 1 ? 1 : prev_R_exp + 1;
+    const m2_moat = m2_R_exp - 1 - m2_moat_inner;
 
     shells.push({
-      n,
-      m1_R,
-      m1_N,
-      m1_theta,
-      m1_angular_gap_rad,
-      m1_angular_gap_deg,
-      m1_linear_gap,
-      m1_centers,
-      m2_N,
-      m2_R_exp,
-      m2_moat_inner,
-      m2_moat,
-      m2_centers
+      n, m1_R, m1_N, m1_theta,
+      m1_angular_gap_rad, m1_angular_gap_deg, m1_linear_gap,
+      m2_N, m2_R_exp, m2_moat_inner, m2_moat,
     });
 
     prev_R_exp = m2_R_exp;

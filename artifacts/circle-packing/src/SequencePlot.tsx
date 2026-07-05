@@ -12,10 +12,9 @@ interface SequencePlotProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   shellsData: ShellData[];
-  allShellsData: ShellData[];
 }
 
-export function SequencePlot({ isOpen, onOpenChange, shellsData, allShellsData }: SequencePlotProps) {
+export function SequencePlot({ isOpen, onOpenChange, shellsData }: SequencePlotProps) {
   const [formula, setFormula] = useState<string>("1/n");
   const [activeFormula, setActiveFormula] = useState<string | null>(null);
   

@@ -29,7 +29,7 @@ function CirclePackingApp() {
     showSeqPlot, setShowSeqPlot,
     showCumulative, setShowCumulative,
     shellsData,
-    allShellsData
+    MAX_SHELLS,
   } = useCirclePacking();
 
   return (
@@ -79,7 +79,7 @@ function CirclePackingApp() {
               <Slider 
                 value={[numShells]} 
                 min={1} 
-                max={20} 
+                max={MAX_SHELLS} 
                 step={1}
                 onValueChange={(val) => setNumShells(val[0])}
                 className="flex-1"
@@ -212,7 +212,6 @@ function CirclePackingApp() {
         isOpen={showSeqPlot} 
         onOpenChange={setShowSeqPlot} 
         shellsData={shellsData} 
-        allShellsData={allShellsData} 
       />
       
       <CumulativePanel 
