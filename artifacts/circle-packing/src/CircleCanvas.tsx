@@ -278,7 +278,7 @@ export function CircleCanvas({
 
           // Gap label
           if (isHighlighted) {
-            const midAngle = (startAngle + endAngle) / 2;
+            const midAngle = (gapStart + gapEnd) / 2;
             const lx = offset.x + (shell.m1_R * scale + 20) * Math.cos(midAngle);
             const ly = offset.y + (shell.m1_R * scale + 20) * Math.sin(midAngle);
             ctx.fillStyle = COLORS.gapArc;
